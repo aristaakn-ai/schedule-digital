@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Jadwal Pelajaran Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .modal-bg { background-color: rgba(0,0,0,0.5); }
+        .tab-active { 
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5; 
+        }
+        .tab-inactive {
+            border-color: transparent;
+            color: #6b7280; /* gray-500 */
+        }
+        .notification {
+            animation: slide-in 0.5s forwards, slide-out 0.5s 4.5s forwards;
+        }
+        @keyframes slide-in {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        @keyframes slide-out {
+            from { transform: translateX(0); }
+            to { transform: translateX(120%); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- Container Utama -->
+    <div id="app" class="max-w-7xl mx-auto p-4">
+
+        <!-- Halaman Login dan Registrasi -->
+        <div id="auth-container" class="max-w-md mx-auto mt-10">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Selamat datang di Schedule Digital</h1>
+                <p class="text-gray-500">Platform terpadu untuk manajemen jadwal pelajaran.</p>
+            </div>
+            <div class="bg-white p-8 rounded-lg shadow-md">
+                <div class="flex border-b mb-6">
+                    <button id="login-tab-btn" class="flex-1 py-2 text-center font-semibold border-b-2 tab-active">Login</button>
+                    <button id="register-tab-btn" class="flex-1 py-2 text-center font-semibold border-b-2 tab-inactive">Registrasi</button>
+                </div>
+
+                <!-- Form Login -->
+                <div id="login-form">
+                    <h2 class="text-2xl font-bold mb-6 text-center text-gray-700">Masuk ke Akun Anda</h2>
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="login-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="contoh@email.com">
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="login-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="********">
+                    </div>
+                    <button id="login-btn" class="w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700 transition duration-300">Login</button>
+                </div>
+
+                <!-- Form Registrasi -->
+                <div id="register-form" class="hidden">
+                    <h2 class="text-2xl font-bold mb-6 text-center text-gray-700">Buat Akun Baru</h2>
+                    <div class="mb-4">
+                        <label for="register-name" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
+                        <input type="text" id="register-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Masukkan nama lengkap Anda">
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                        <input type="email" id="register-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="contoh@email.com">
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="register-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Minimal 6 karakter">
+                    </div>
+                    <div class="mb-6">
+                        <label for="register-role" class="block text-sm font-medium text-gray-700 mb-1">Daftar sebagai</label>
+                        <select id="register-role" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="siswa">Siswa</option>
+                            <option value="guru">Guru</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <button id="register-btn" class="w-full bg-indigo-600 text-white py-2 rounded-md hover:bg-indigo-700 transition duration-300">Registrasi</button>
+                </div>
+                 <p id="auth-error" class="text-red-500 text-sm mt-4 text-center"></p>
+            </div>
+        </div>
+
+        <!-- Konten Aplikasi Utama -->
+        <div id="app-container" class="hidden">
+            <header class="bg-white shadow-md rounded-lg p-4 mb-6 flex justify-between items-center flex-wrap gap-4">
+                <h1 id="welcome-title" class="text-2xl font-bold text-indigo-600"></h1>
+                <div class="flex items-center space-x-4">
+                     <div id="admin-controls" class="hidden items-center bg-gray-100 p-1 rounded-lg">
+                        <span class="text-sm font-semibold text-gray-600 px-2">Panel:</span>
+                        <button id="manage-schedule-tab" class="bg-white text-gray-700 px-3 py-1.5 rounded-md hover:bg-indigo-100 hover:text-indigo-600 text-sm flex items-center space-x-2 transition-colors">
+                            <i data-lucide="calendar-days"></i><span>Kelola Jadwal</span>
+                        </button>
+                         <button id="manage-users-tab" class="hidden bg-white text-gray-700 px-3 py-1.5 rounded-md hover:bg-indigo-100 hover:text-indigo-600 text-sm flex items-center space-x-2 transition-colors">
+                            <i data-lucide="users"></i><span>Kelola Pengguna</span>
+                        </button>
+                    </div>
+                    <button id="profile-btn" class="flex items-center space-x-2 text-sm text-gray-600 hover:text-indigo-600">
+                        <i data-lucide="circle-user-round"></i>
+                        <span id="user-name-display"></span>
+                    </button>
+                    <button id="logout-btn" class="bg-red-500 text-white px-3 py-1.5 rounded-md hover:bg-red-600 text-sm flex items-center space-x-1">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Tampilan Siswa -->
+            <main id="student-view">
+                <!-- Konten akan dipopulasi oleh JS -->
+            </main>
+
+            <!-- Tampilan Pengelolaan Jadwal (Guru & Admin) -->
+            <aside id="schedule-management-view" class="hidden mt-6">
+                <!-- Konten akan dipopulasi oleh JS -->
+            </aside>
+            
+            <!-- Tampilan Pengelolaan Pengguna (Hanya Admin) -->
+            <aside id="user-management-view" class="hidden mt-6">
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-xl font-bold mb-4">Panel Admin: Kelola Pengguna</h2>
+                    <div id="user-list" class="space-y-2">
+                        <!-- Daftar pengguna akan dirender di sini -->
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+    
+    <!-- Notification Container -->
+    <div id="notification-container" class="fixed top-5 right-5 z-[100] space-y-2"></div>
+
+    <!-- Modal Detail Jadwal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 items-center justify-center hidden">
+      <!-- Konten akan dipopulasi oleh JS -->
+    </div>
+    
+    <!-- Modal Profil Pengguna -->
+    <div id="profile-modal" class="fixed inset-0 z-50 items-center justify-center hidden">
+        <div class="modal-bg absolute inset-0" onclick="closeAllModals()"></div>
+        <div class="bg-white rounded-lg shadow-lg p-8 w-11/12 md:w-1/2 lg:w-1/3 relative">
+            <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-800" onclick="closeAllModals()">
+              <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div class="text-center">
+                 <img id="profile-avatar" src="https://placehold.co/128x128/e2e8f0/64748b?text=P" alt="Foto Profil" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-indigo-200 object-cover">
+                <h3 id="profile-name" class="text-2xl font-bold mb-1"></h3>
+                <p class="text-sm text-white font-medium rounded-full px-3 py-1 inline-block mb-4" id="profile-role"></p>
+            </div>
+            <div class="border-t pt-4 text-left space-y-3">
+                <div>
+                    <label class="text-xs font-semibold text-gray-500">Email</label>
+                    <p id="profile-email" class="text-gray-800"></p>
+                </div>
+                <div id="profile-details-container">
+                    <!-- Detail spesifik peran akan ditambahkan di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Salinan dari Konten yang Tidak Berubah (untuk keringkasan) -->
+    <main id="student-view-content" style="display: none;">
+         <div class="bg-white p-6 rounded-lg shadow-md">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+                <div class="flex border border-gray-200 rounded-md p-1">
+                    <button data-view="daily" class="view-btn bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium">Harian</button>
+                    <button data-view="weekly" class="view-btn px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100">Mingguan</button>
+                    <button data-view="monthly" class="view-btn px-4 py-2 rounded-md text-sm font-medium text-gray-600 hover:bg-gray-100">Bulanan</button>
+                </div>
+                <div class="relative w-full sm:w-64">
+                    <input type="text" id="search-input" placeholder="Cari pelajaran atau guru..." class="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                </div>
+            </div>
+            <h2 id="schedule-title" class="text-xl font-bold mb-4"></h2>
+            <div id="schedule-container"></div>
+        </div>
+    </main>
+
+    <aside id="schedule-management-content" style="display: none;">
+        <div class="bg-white p-6 rounded-lg shadow-md">
+            <h2 class="text-xl font-bold mb-4">Panel Pengelola: Kelola Jadwal</h2>
+            <form id="schedule-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 border-b pb-6">
+                <input type="hidden" id="edit-id">
+                <div>
+                    <label for="subject" class="block text-sm font-medium text-gray-700">Mata Pelajaran</label>
+                    <input type="text" id="subject" class="mt-1 w-full p-2 border rounded-md" required>
+                </div>
+                <div>
+                    <label for="teacher" class="block text-sm font-medium text-gray-700">Nama Guru</label>
+                    <input type="text" id="teacher" class="mt-1 w-full p-2 border rounded-md" required>
+                </div>
+                <div>
+                    <label for="day" class="block text-sm font-medium text-gray-700">Hari</label>
+                    <select id="day" class="mt-1 w-full p-2 border rounded-md" required>
+                        <option value="Senin">Senin</option>
+                        <option value="Selasa">Selasa</option>
+                        <option value="Rabu">Rabu</option>
+                        <option value="Kamis">Kamis</option>
+                        <option value="Jumat">Jumat</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                     <div>
+                        <label for="start-time" class="block text-sm font-medium text-gray-700">Waktu Mulai</label>
+                        <input type="time" id="start-time" class="mt-1 w-full p-2 border rounded-md" required>
+                    </div>
+                    <div>
+                        <label for="end-time" class="block text-sm font-medium text-gray-700">Waktu Selesai</label>
+                        <input type="time" id="end-time" class="mt-1 w-full p-2 border rounded-md" required>
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="notes" class="block text-sm font-medium text-gray-700">Catatan Tambahan (Tugas, Ujian, dll)</label>
+                    <textarea id="notes" rows="3" class="mt-1 w-full p-2 border rounded-md"></textarea>
+                </div>
+                <div class="md:col-span-2 flex justify-end space-x-2">
+                    <button type="button" id="cancel-edit-btn" class="hidden bg-gray-500 text-white px-4 py-2 rounded-md hover:bg-gray-600">Batal</button>
+                    <button type="submit" id="submit-schedule-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700">Tambah Jadwal</button>
+                </div>
+            </form>
+            <h3 class="text-lg font-semibold mb-2">Daftar Jadwal Saat Ini</h3>
+            <div id="admin-schedule-list" class="space-y-2"></div>
+        </div>
+    </aside>
+    
+    <div id="detail-modal-content" style="display: none;">
+        <div class="modal-bg absolute inset-0" onclick="closeAllModals()"></div>
+        <div class="bg-white rounded-lg shadow-lg p-6 w-11/12 md:w-1/2 lg:w-1/3 relative">
+            <button class="absolute top-3 right-3 text-gray-500 hover:text-gray-800" onclick="closeAllModals()">
+              <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 id="modal-title" class="text-xl font-bold mb-4">Detail Pelajaran</h3>
+            <div id="modal-content" class="space-y-3"></div>
+        </div>
+    </div>
+
+
+    <script>
+    // --- Utility Function ---
+    function closeAllModals() {
+        document.querySelectorAll('#detail-modal, #profile-modal').forEach(modal => {
+            modal.style.display = 'none';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Populate Static Content ---
+        document.getElementById('student-view').innerHTML = document.getElementById('student-view-content').innerHTML;
+        document.getElementById('schedule-management-view').innerHTML = document.getElementById('schedule-management-content').innerHTML;
+        document.getElementById('detail-modal').innerHTML = document.getElementById('detail-modal-content').innerHTML;
+
+        // --- Referensi Elemen UI ---
+        const authContainer = document.getElementById('auth-container');
+        const appContainer = document.getElementById('app-container');
+        const studentView = document.getElementById('student-view');
+        const scheduleManagementView = document.getElementById('schedule-management-view');
+        const userManagementView = document.getElementById('user-management-view');
+        const adminControls = document.getElementById('admin-controls');
+        const manageUsersTab = document.getElementById('manage-users-tab');
+        const scheduleForm = document.getElementById('schedule-form');
+        const authError = document.getElementById('auth-error');
+        const loginTabBtn = document.getElementById('login-tab-btn');
+        const registerTabBtn = document.getElementById('register-tab-btn');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+
+        // --- State Aplikasi ---
+        let currentView = 'daily';
+        const daysOrder = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+        let reminderInterval;
+        
+        // --- Inisialisasi Data Lokal ---
+        function initializeStorage() {
+            if (!localStorage.getItem('scheduleAppUsers')) {
+                localStorage.setItem('scheduleAppUsers', JSON.stringify([]));
+            }
+            if (!localStorage.getItem('scheduleAppSchedules')) {
+                 const defaultSchedules = [
+                    // Senin
+                    { id: 1, subject: 'Matematika', teacher: 'Bapak Budi Hartono', day: 'Senin', startTime: '07:30', endTime: '09:00', notes: 'Bab 3: Fungsi Kuadrat' },
+                    { id: 2, subject: 'Bahasa Indonesia', teacher: 'Ibu Ratna Sari', day: 'Senin', startTime: '09:15', endTime: '10:45', notes: 'Menganalisis Teks Editorial' },
+                    { id: 3, subject: 'Bahasa Inggris', teacher: 'Mr. John Smith', day: 'Senin', startTime: '11:00', endTime: '12:30', notes: 'Present Perfect Tense' },
+                    // Selasa
+                    { id: 4, subject: 'Informatika', teacher: 'Bapak Dodi Firmansyah', day: 'Selasa', startTime: '07:30', endTime: '09:00', notes: 'Dasar-dasar HTML & CSS' },
+                    { id: 5, subject: 'Sejarah', teacher: 'Ibu Wulan Puspita', day: 'Selasa', startTime: '09:15', endTime: '10:45', notes: 'Kerajaan Majapahit' },
+                    { id: 6, subject: 'Ekonomi', teacher: 'Bapak Agus Wijoyo', day: 'Selasa', startTime: '11:00', endTime: '12:30', notes: 'Permintaan dan Penawaran' },
+                    // Rabu
+                    { id: 7, subject: 'Matematika Tingkat Lanjut', teacher: 'Bapak Budi Hartono', day: 'Rabu', startTime: '07:30', endTime: '09:00', notes: 'Kalkulus Diferensial' },
+                    { id: 8, subject: 'Bahasa Inggris', teacher: 'Mr. John Smith', day: 'Rabu', startTime: '09:15', endTime: '10:45', notes: 'Practice: Reported Speech' },
+                    // Kamis
+                    { id: 9, subject: 'Bahasa Indonesia', teacher: 'Ibu Ratna Sari', day: 'Kamis', startTime: '08:00', endTime: '09:30', notes: 'Menulis Esai Argumentatif' },
+                    { id: 10, subject: 'Ekonomi', teacher: 'Bapak Agus Wijoyo', day: 'Kamis', startTime: '09:45', endTime: '11:15', notes: 'Inflasi dan Kebijakan Moneter' },
+                    // Jumat
+                    { id: 11, subject: 'Sejarah', teacher: 'Ibu Wulan Puspita', day: 'Jumat', startTime: '07:30', endTime: '09:00', notes: 'Perang Dunia II' },
+                    { id: 12, subject: 'Informatika', teacher: 'Bapak Dodi Firmansyah', day: 'Jumat', startTime: '09:15', endTime: '10:45', notes: 'Pengenalan JavaScript' },
+                 ];
+                localStorage.setItem('scheduleAppSchedules', JSON.stringify(defaultSchedules));
+            }
+        }
+        
+        // --- LOGIKA OTENTIKASI & SESI ---
+        function checkSession() {
+            const loggedInUser = JSON.parse(sessionStorage.getItem('scheduleAppCurrentUser'));
+            if (loggedInUser) {
+                showAppView(loggedInUser);
+            } else {
+                showAuthView();
+            }
+        }
+
+        function showAppView(user) {
+            authContainer.classList.add('hidden');
+            appContainer.classList.remove('hidden');
+            
+            document.getElementById('welcome-title').textContent = `Selamat datang, ${user.name}`;
+            document.getElementById('user-name-display').textContent = user.name;
+
+            // Reset views
+            studentView.classList.remove('hidden');
+            scheduleManagementView.classList.add('hidden');
+            userManagementView.classList.add('hidden');
+            adminControls.classList.add('hidden');
+            manageUsersTab.classList.add('hidden');
+
+            if (user.role === 'guru') {
+                adminControls.classList.remove('hidden');
+                studentView.classList.add('hidden');
+                scheduleManagementView.classList.remove('hidden');
+            } else if (user.role === 'admin') {
+                adminControls.classList.remove('hidden');
+                manageUsersTab.classList.remove('hidden');
+                studentView.classList.add('hidden');
+                scheduleManagementView.classList.remove('hidden'); // Default view for admin
+            }
+            
+            loadAndRenderSchedules();
+            if(user.role === 'admin') renderUserManagement();
+            
+            // Start reminder checker
+            if (reminderInterval) clearInterval(reminderInterval);
+            reminderInterval = setInterval(checkClassReminders, 60000); // Check every minute
+        }
+
+        function showAuthView() {
+            authContainer.classList.remove('hidden');
+            appContainer.classList.add('hidden');
+            sessionStorage.removeItem('scheduleAppCurrentUser');
+            if (reminderInterval) clearInterval(reminderInterval);
+        }
+
+        // --- Event Listeners Otentikasi ---
+        document.getElementById('register-btn').addEventListener('click', () => {
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const password = document.getElementById('register-password').value;
+            const role = document.getElementById('register-role').value;
+            authError.textContent = '';
+
+            if (!name || !email || !password) {
+                authError.textContent = "Semua kolom wajib diisi."; return;
+            }
+            if (password.length < 6) {
+                authError.textContent = "Password minimal 6 karakter."; return;
+            }
+            const users = JSON.parse(localStorage.getItem('scheduleAppUsers'));
+            if (users.find(user => user.email === email)) {
+                authError.textContent = "Email ini sudah terdaftar."; return;
+            }
+            users.push({ name, email, password, role });
+            localStorage.setItem('scheduleAppUsers', JSON.stringify(users));
+            showNotification("Registrasi berhasil! Silakan login.", "success");
+            loginTabBtn.click();
+        });
+
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            authError.textContent = '';
+            const users = JSON.parse(localStorage.getItem('scheduleAppUsers'));
+            const foundUser = users.find(user => user.email === email && user.password === password);
+            if (foundUser) {
+                sessionStorage.setItem('scheduleAppCurrentUser', JSON.stringify({ name: foundUser.name, email: foundUser.email, role: foundUser.role }));
+                checkSession();
+            } else {
+                authError.textContent = "Email atau password salah.";
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', showAuthView);
+        
+        // --- Pengalih Tab ---
+        loginTabBtn.addEventListener('click', () => {
+            loginForm.classList.remove('hidden');
+            registerForm.classList.add('hidden');
+            loginTabBtn.classList.add('tab-active');
+            loginTabBtn.classList.remove('tab-inactive');
+            registerTabBtn.classList.remove('tab-active');
+            registerTabBtn.classList.add('tab-inactive');
+            authError.textContent = '';
+        });
+        registerTabBtn.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            registerTabBtn.classList.add('tab-active');
+            registerTabBtn.classList.remove('tab-inactive');
+            loginTabBtn.classList.remove('tab-active');
+            loginTabBtn.classList.add('tab-inactive');
+            authError.textContent = '';
+        });
+
+        document.getElementById('manage-schedule-tab').addEventListener('click', () => {
+            studentView.classList.add('hidden');
+            scheduleManagementView.classList.remove('hidden');
+            userManagementView.classList.add('hidden');
+        });
+        manageUsersTab.addEventListener('click', () => {
+            studentView.classList.add('hidden');
+            scheduleManagementView.classList.add('hidden');
+            userManagementView.classList.remove('hidden');
+        });
+
+        // --- LOGIKA APLIKASI (Jadwal) ---
+        function loadAndRenderSchedules() {
+            const schedules = JSON.parse(localStorage.getItem('scheduleAppSchedules')) || [];
+            const searchTerm = document.getElementById('search-input').value;
+            renderSchedules(schedules, searchTerm);
+            const user = JSON.parse(sessionStorage.getItem('scheduleAppCurrentUser'));
+            if (user && (user.role === 'guru' || user.role === 'admin')) {
+                renderAdminScheduleList(schedules);
+            }
+        }
+        
+        function renderSchedules(schedules, searchTerm = '') {
+            const container = document.getElementById('schedule-container');
+            container.innerHTML = '';
+            
+            const filteredSchedules = schedules.filter(s => 
+                s.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                s.teacher.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            filteredSchedules.sort((a, b) => {
+                const dayComparison = daysOrder.indexOf(a.day) - daysOrder.indexOf(b.day);
+                if (dayComparison !== 0) return dayComparison;
+                return a.startTime.localeCompare(b.startTime);
+            });
+
+            if (filteredSchedules.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 p-4">Tidak ada jadwal yang ditemukan.</div>';
+                return;
+            }
+
+            if (currentView === 'daily') renderDailyView(filteredSchedules);
+            else if (currentView === 'weekly') renderWeeklyView(filteredSchedules);
+            else if (currentView === 'monthly') renderMonthlyView(filteredSchedules);
+            lucide.createIcons();
+        }
+        
+        // --- Event Listeners UI (View, Search, Modal) ---
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.view-btn').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white');
+                    b.classList.add('text-gray-600', 'hover:bg-gray-100');
+                });
+                btn.classList.add('bg-indigo-600', 'text-white');
+                btn.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                
+                currentView = btn.dataset.view;
+                loadAndRenderSchedules();
+            });
+        });
+        document.getElementById('search-input').addEventListener('input', loadAndRenderSchedules);
+        
+        document.getElementById('profile-btn').addEventListener('click', () => {
+            const user = JSON.parse(sessionStorage.getItem('scheduleAppCurrentUser'));
+            const allUsers = JSON.parse(localStorage.getItem('scheduleAppUsers'));
+            const fullUserData = allUsers.find(u => u.email === user.email);
+
+            if (fullUserData) {
+                document.getElementById('profile-name').textContent = fullUserData.name;
+                document.getElementById('profile-email').textContent = fullUserData.email;
+                const roleEl = document.getElementById('profile-role');
+                roleEl.textContent = fullUserData.role.charAt(0).toUpperCase() + fullUserData.role.slice(1);
+                
+                const avatarUrl = `https://placehold.co/128x128/e2e8f0/4f46e5?text=${fullUserData.name.charAt(0).toUpperCase()}`;
+                document.getElementById('profile-avatar').src = avatarUrl;
+                
+                roleEl.className = 'text-sm text-white font-medium rounded-full px-3 py-1 inline-block mb-4';
+                let detailsHTML = '';
+                if (fullUserData.role === 'siswa') {
+                    roleEl.classList.add('bg-blue-500');
+                    detailsHTML = `<div><label class="text-xs font-semibold text-gray-500">Status</label><p>Siswa Aktif</p></div>`;
+                } else if (fullUserData.role === 'guru') {
+                    roleEl.classList.add('bg-green-500');
+                    detailsHTML = `<div><label class="text-xs font-semibold text-gray-500">NIP</label><p>198503152010011001</p></div>`;
+                } else if (fullUserData.role === 'admin') {
+                    roleEl.classList.add('bg-red-500');
+                    detailsHTML = `<div><label class="text-xs font-semibold text-gray-500">Akses Sistem</label><p>Penuh (Super Admin)</p></div>`;
+                }
+                document.getElementById('profile-details-container').innerHTML = detailsHTML;
+                
+                document.getElementById('profile-modal').style.display = 'flex';
+            }
+        });
+
+
+        // --- LOGIKA PENGELOLAAN JADWAL (GURU & ADMIN) ---
+        scheduleForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const scheduleData = {
+                subject: document.getElementById('subject').value,
+                teacher: document.getElementById('teacher').value,
+                day: document.getElementById('day').value,
+                startTime: document.getElementById('start-time').value,
+                endTime: document.getElementById('end-time').value,
+                notes: document.getElementById('notes').value,
+            };
+            const editId = document.getElementById('edit-id').value;
+            let schedules = JSON.parse(localStorage.getItem('scheduleAppSchedules'));
+            let notificationMessage = '';
+            
+            if (editId) { // Update
+                const index = schedules.findIndex(s => s.id == editId);
+                if (index > -1) schedules[index] = { ...schedules[index], ...scheduleData };
+                notificationMessage = `Jadwal "${scheduleData.subject}" telah diperbarui.`;
+            } else { // Tambah baru
+                scheduleData.id = Date.now();
+                schedules.push(scheduleData);
+                notificationMessage = `Jadwal baru "${scheduleData.subject}" telah ditambahkan.`;
+            }
+            localStorage.setItem('scheduleAppSchedules', JSON.stringify(schedules));
+            resetAdminForm();
+            loadAndRenderSchedules();
+            showNotification(notificationMessage, 'info'); // Notifikasi perubahan jadwal
+        });
+
+        function resetAdminForm() { /* ...Fungsi sama seperti sebelumnya... */ }
+        document.getElementById('cancel-edit-btn').addEventListener('click', resetAdminForm);
+
+
+        // --- LOGIKA MANAJEMEN PENGGUNA (ADMIN) ---
+        function renderUserManagement() {
+            // ... Fungsi sama seperti sebelumnya ...
+        }
+        
+        // --- FUNGSI NOTIFIKASI & PENGINGAT ---
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notification-container');
+            const notif = document.createElement('div');
+            
+            let bgColor, icon;
+            switch(type) {
+                case 'error': 
+                    bgColor = 'bg-red-500'; 
+                    icon = '<i data-lucide="alert-circle" class="w-5 h-5 mr-2"></i>';
+                    break;
+                case 'info': 
+                    bgColor = 'bg-blue-500'; 
+                    icon = '<i data-lucide="info" class="w-5 h-5 mr-2"></i>';
+                    break;
+                case 'warning': 
+                    bgColor = 'bg-yellow-500'; 
+                    icon = '<i data-lucide="alert-triangle" class="w-5 h-5 mr-2"></i>';
+                    break;
+                default: 
+                    bgColor = 'bg-green-500'; 
+                    icon = '<i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>';
+            }
+            
+            notif.className = `notification p-4 rounded-lg shadow-lg text-white text-sm flex items-center ${bgColor}`;
+            notif.innerHTML = `${icon}<span>${message}</span>`;
+            
+            container.appendChild(notif);
+            lucide.createIcons();
+            setTimeout(() => { notif.remove() }, 5000);
+        }
+
+        function checkClassReminders() {
+            const now = new Date();
+            const todayName = now.toLocaleDateString("id-ID", { weekday: "long" });
+            const schedules = JSON.parse(localStorage.getItem('scheduleAppSchedules'));
+            const todaySchedules = schedules.filter(s => s.day === todayName);
+            
+            todaySchedules.forEach(schedule => {
+                const [hour, minute] = schedule.startTime.split(':');
+                const classTime = new Date();
+                classTime.setHours(hour, minute, 0, 0);
+
+                const diffMinutes = (classTime.getTime() - now.getTime()) / 60000;
+                
+                // Reminder between 14.5 and 15 minutes before class
+                if (diffMinutes > 14.5 && diffMinutes <= 15) {
+                    const reminded = sessionStorage.getItem(`reminded_${schedule.id}`);
+                    if (!reminded) {
+                        showNotification(`Kelas ${schedule.subject} akan dimulai dalam 15 menit.`, 'warning');
+                        sessionStorage.setItem(`reminded_${schedule.id}`, 'true');
+                    }
+                }
+            });
+        }
+        
+        // --- Inisialisasi Aplikasi ---
+        initializeStorage();
+        checkSession();
+        lucide.createIcons();
+        
+        // --- Salinan Fungsi Render yang Diminifikasi (Tidak Diubah) ---
+        function renderDailyView(schedules){const container=document.getElementById("schedule-container");const today=new Date().toLocaleDateString("id-ID",{weekday:"long"});document.getElementById("schedule-title").textContent=`Jadwal Hari Ini (${today})`;const todaySchedules=schedules.filter((s=>s.day===today));if(todaySchedules.length===0){container.innerHTML='<div class="text-center p-4 border rounded-md bg-gray-50">Tidak ada jadwal untuk hari ini.</div>';return}container.innerHTML=todaySchedules.map((s=>createScheduleCard(s))).join("");attachCardEventListeners()}
+        function renderWeeklyView(schedules){const container=document.getElementById("schedule-container");document.getElementById("schedule-title").textContent="Jadwal Minggu Ini";const groupedByDay=daysOrder.reduce(((acc,day)=>{acc[day]=schedules.filter((s=>s.day===day));return acc}),{});container.innerHTML=Object.entries(groupedByDay).map((([day,daySchedules])=>`\n                <div class="mb-6">\n                    <h3 class="font-bold text-lg mb-2 pb-1 border-b">${day}</h3>\n                    ${daySchedules.length>0?daySchedules.map((s=>createScheduleCard(s))).join(""):`<p class="text-sm text-gray-500">Tidak ada jadwal.</p>`}\n                </div>\n            `)).join("");attachCardEventListeners()}
+        function renderMonthlyView(schedules){const container=document.getElementById("schedule-container");const today=new Date;const month=today.getMonth();const year=today.getFullYear();const monthName=today.toLocaleDateString("id-ID",{month:"long",year:"numeric"});document.getElementById("schedule-title").textContent=`Kalender Bulan ${monthName}`;const firstDay=(new Date(year,month,1)).getDay();const daysInMonth=(new Date(year,month+1,0)).getDate();const dayOffset=firstDay===0?6:firstDay-1;let calendarHTML='<div class="grid grid-cols-7 gap-1 text-center font-semibold text-sm">';daysOrder.forEach((day=>calendarHTML+=`<div class="py-2 bg-gray-200 rounded-t-md">${day.substring(0,3)}</div>`));calendarHTML+='<div class="py-2 bg-gray-200 rounded-t-md">Sab</div><div class="py-2 bg-gray-200 rounded-t-md">Min</div>';for(let i=0;i<dayOffset;i++){calendarHTML+='<div class="border h-24"></div>'}for(let i=1;i<=daysInMonth;i++){const date=new Date(year,month,i);const dayName=date.toLocaleDateString("id-ID",{weekday:"long"});const daySchedules=schedules.filter((s=>s.day===dayName));calendarHTML+=`\n                    <div class="border p-1 h-28 overflow-auto ${date.getDate()===today.getDate()?"bg-indigo-50":""}">\n                        <div class="font-bold ${date.getDate()===today.getDate()?"text-indigo-600":""}">${i}</div>\n                        ${daySchedules.map((s=>`\n                            <div class="schedule-card-monthly text-xs bg-indigo-100 p-1 rounded my-0.5 cursor-pointer hover:bg-indigo-200"\n                                 data-id="${s.id}" data-subject="${s.subject}" data-teacher="${s.teacher}" data-day="${s.day}" \n                                 data-starttime="${s.startTime}" data-endtime="${s.endTime}" data-notes="${s.notes||""}">\n                                ${s.subject}\n                            </div>\n                        `)).join("")}\n                    </div>\n                `}calendarHTML+="</div>";container.innerHTML=calendarHTML;attachCardEventListeners()}
+        function createScheduleCard(schedule){const now=new Date;const currentTime=now.getHours().toString().padStart(2,"0")+":"+now.getMinutes().toString().padStart(2,"0");const todayName=now.toLocaleDateString("id-ID",{weekday:"long"});const isOngoing=schedule.day===todayName&&schedule.startTime<=currentTime&&schedule.endTime>=currentTime;const isUpcoming=schedule.day===todayName&&schedule.startTime>currentTime;let cardClass="bg-white";let reminderText="";if(isOngoing){cardClass="bg-green-50 border-green-400";reminderText='<span class="text-xs font-semibold text-green-700">Sedang Berlangsung</span>'}else if(isUpcoming){reminderText='<span class="text-xs font-semibold text-blue-700">Segera Dimulai</span>'}return`\n                <div class="schedule-card border-l-4 rounded-r-lg p-4 mb-3 flex justify-between items-center shadow-sm cursor-pointer hover:shadow-md transition-shadow ${cardClass}"\n                     data-id="${schedule.id}" data-subject="${schedule.subject}" data-teacher="${schedule.teacher}" data-day="${schedule.day}" \n                     data-starttime="${schedule.startTime}" data-endtime="${schedule.endTime}" data-notes="${schedule.notes||""}">\n                    <div>\n                        <p class="font-bold text-lg">${schedule.subject}</p>\n                        <p class="text-sm text-gray-600 flex items-center"><i data-lucide="user" class="w-4 h-4 mr-2"></i>${schedule.teacher}</p>\n                        <p class="text-sm text-gray-600 flex items-center"><i data-lucide="clock" class="w-4 h-4 mr-2"></i>${schedule.day}, ${schedule.startTime} - ${schedule.endTime}</p>\n                    </div>\n                    <div class="text-right">\n                        ${reminderText}\n                        <i data-lucide="chevron-right" class="w-6 h-6 text-gray-400 mt-1"></i>\n                    </div>\n                </div>\n            `}
+        function attachCardEventListeners(){document.querySelectorAll(".schedule-card, .schedule-card-monthly").forEach((card=>{card.addEventListener("click",(e=>{if(e.target.closest(".admin-actions"))return;const data=e.currentTarget.dataset;document.getElementById("modal-title").textContent=data.subject;document.getElementById("modal-content").innerHTML=`\n                        <p><strong>Guru:</strong> ${data.teacher}</p>\n                        <p><strong>Waktu:</strong> ${data.day}, ${data.starttime} - ${data.endtime}</p>\n                        <div class="mt-2 pt-2 border-t">\n                            <p class="font-semibold">Catatan:</p>\n                            <p class="text-gray-700 whitespace-pre-wrap">${data.notes||"Tidak ada catatan."}</p>\n                        </div>\n                    `;document.getElementById("detail-modal").style.display="flex"}))}))}
+        function renderAdminScheduleList(schedules){const listContainer=document.getElementById("admin-schedule-list");schedules.sort(((a,b)=>daysOrder.indexOf(a.day)-daysOrder.indexOf(b.day)||a.startTime.localeCompare(b.startTime)));if(schedules.length===0){listContainer.innerHTML='<p class="text-gray-500">Belum ada jadwal yang dibuat.</p>';return}listContainer.innerHTML=schedules.map((s=>`\n                <div class="border rounded-md p-3 flex justify-between items-center">\n                    <div>\n                        <p class="font-semibold">${s.subject} (${s.teacher})</p>\n                        <p class="text-sm text-gray-500">${s.day}, ${s.startTime} - ${s.endTime}</p>\n                    </div>\n                    <div class="admin-actions flex space-x-2">\n                        <button class="edit-btn p-2 text-blue-600 hover:bg-blue-100 rounded-full" data-id="${s.id}"><i data-lucide="edit" class="w-4 h-4"></i></button>\n                        <button class="delete-btn p-2 text-red-600 hover:bg-red-100 rounded-full" data-id="${s.id}"><i data-lucide="trash-2" class="w-4 h-4"></i></button>\n                    </div>\n                </div>\n            `)).join("");lucide.createIcons();listContainer.querySelectorAll(".edit-btn").forEach((btn=>{btn.addEventListener("click",(e=>{const id=e.currentTarget.dataset.id;const schedules=JSON.parse(localStorage.getItem("scheduleAppSchedules"));const data=schedules.find((s=>s.id==id));if(data){document.getElementById("edit-id").value=id;document.getElementById("subject").value=data.subject;document.getElementById("teacher").value=data.teacher;document.getElementById("day").value=data.day;document.getElementById("start-time").value=data.startTime;document.getElementById("end-time").value=data.endTime;document.getElementById("notes").value=data.notes;document.getElementById("submit-schedule-btn").textContent="Update Jadwal";document.getElementById("cancel-edit-btn").classList.remove("hidden");scheduleManagementView.scrollIntoView({behavior:"smooth"})}}))}));listContainer.querySelectorAll(".delete-btn").forEach((btn=>{btn.addEventListener("click",(e=>{const id=e.currentTarget.dataset.id;if(confirm("Apakah Anda yakin ingin menghapus jadwal ini?")){let schedules=JSON.parse(localStorage.getItem("scheduleAppSchedules"));const updatedSchedules=schedules.filter((s=>s.id!=id));localStorage.setItem("scheduleAppSchedules",JSON.stringify(updatedSchedules));showNotification("Jadwal berhasil dihapus.","info");loadAndRenderSchedules()}}))}))}
+        function resetAdminForm(){scheduleForm.reset();document.getElementById("edit-id").value="";document.getElementById("submit-schedule-btn").textContent="Tambah Jadwal";document.getElementById("cancel-edit-btn").classList.add("hidden")}
+        function renderUserManagement(){const listContainer=document.getElementById("user-list");const users=JSON.parse(localStorage.getItem("scheduleAppUsers"));const currentUser=JSON.parse(sessionStorage.getItem("scheduleAppCurrentUser"));listContainer.innerHTML=users.map((user=>{const isCurrentUser=user.email===currentUser.email;return`\n                <div class="border rounded-md p-3 flex justify-between items-center">\n                    <div>\n                        <p class="font-semibold">${user.name} <span class="text-gray-500">(${user.email})</span></p>\n                        <p class="text-sm text-gray-500">Peran: ${user.role}</p>\n                    </div>\n                    <div class="flex space-x-2">\n                        ${!isCurrentUser?`\n                        <button class="delete-user-btn p-2 text-red-600 hover:bg-red-100 rounded-full" data-email="${user.email}">\n                            <i data-lucide="trash-2" class="w-4 h-4"></i>\n                        </button>`:'<span class="text-xs text-gray-400">(Anda)</span>'}\n                    </div>\n                </div>\n                `})).join("");lucide.createIcons();listContainer.querySelectorAll(".delete-user-btn").forEach((btn=>{btn.addEventListener("click",(e=>{const email=e.currentTarget.dataset.email;if(confirm(`Apakah Anda yakin ingin menghapus pengguna ${email}?`)){let currentUsers=JSON.parse(localStorage.getItem("scheduleAppUsers"));const updatedUsers=currentUsers.filter((u=>u.email!==email));localStorage.setItem("scheduleAppUsers",JSON.stringify(updatedUsers));showNotification("Pengguna berhasil dihapus.","info");renderUserManagement()}}))}))}
+    });
+    </script>
+</body>
+</html>
+
